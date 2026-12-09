@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>محلّل الشحن الذكي | شركتك</title>
+  <meta name="description" content="منصة عامة لتحليل بيانات الشحن الجوي والبحري لأي شركة، مع شخصية ثلاثية الأبعاد قابلة للتخصيص">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230D2FA0'/%3E%3Crect x='13' y='34' width='9' height='17' rx='2' fill='%23fff'/%3E%3Crect x='27' y='24' width='9' height='27' rx='2' fill='%23F27405'/%3E%3Crect x='41' y='14' width='9' height='37' rx='2' fill='%23fff'/%3E%3C/svg%3E" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var lang = window.localStorage.getItem("smartShippingAnalyzerLang.v1");
+        if (lang === "en") {
+          document.documentElement.lang = "en";
+          document.documentElement.dir = "ltr";
+        } else {
+          document.documentElement.lang = "ar";
+          document.documentElement.dir = "rtl";
+        }
+        var theme = window.localStorage.getItem("smartShippingAnalyzerTheme.v1");
+        if (theme === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          document.documentElement.classList.add("dark");
+        } else {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="auth-locked">
+  <!-- هيكل التطبيق الزجاجي: شريط جانبي للتنقل ومنطقة رئيسية -->
+  <div class="app-shell" id="appShell">
+    <!-- الشريط الجانبي: شعار المنتج والشركة في الأعلى ثم عناصر التنقل وحالة الخادم -->
+    <aside class="sidebar" aria-label="التنقل الرئيسي" data-i18n-aria="navAria">
+      <div class="sidebar-brand">
+        <img id="companyLogo" class="company-logo" alt="شعار الشركة" hidden>
+        <span class="brand-mark" id="brandMark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-8"/></svg></span>
+        <span class="sidebar-brand-text">
+          <span class="brand-name" id="productTitle" data-i18n="productName">محلّل الشحن الذكي</span>
+          <span class="company-line" id="companyNameDisplay">شركتك</span>
+        </span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-nav="dashboard" data-tooltip-key="nav_dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
+          <span class="nav-label" data-i18n="navDashboard">لوحة التحكم</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="analysis" data-tooltip-key="nav_analysis">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v10M8 9.5 12 13l4-3.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>
+          <span class="nav-label" data-i18n="navAnalysis">التحليل</span>
+        </button>
+
+        <div class="nav-subgroup" role="group" aria-label="أوضاع التحليل" data-i18n-aria="navModesGroup">
+          <button type="button" class="nav-item nav-subitem" data-nav="mode:shipment" data-nav-mode="shipment" data-tooltip-key="nav_mode_shipment">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8.5 12 3 3 8.5v7L12 21l9-5.5z"/><path d="M3 8.5 12 14l9-5.5"/><path d="M12 14v7"/></svg>
+            <span class="nav-label" data-i18n="navModeShipment">تحليل الشحنات</span>
+          </button>
+          <button type="button" class="nav-item nav-subitem" data-nav="mode:activity" data-nav-mode="activity" data-tooltip-key="nav_mode_activity">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
+            <span class="nav-label" data-i18n="navModeActivity">نشاط العملاء</span>
+          </button>
+          <button type="button" class="nav-item nav-subitem" data-nav="mode:comprehensive" data-nav-mode="comprehensive" data-tooltip-key="nav_mode_comprehensive">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>
+            <span class="nav-label" data-i18n="navModeComprehensive">التحليل الشامل</span>
+          </button>
+          <button type="button" class="nav-item nav-subitem" data-nav="mode:smart" data-nav-mode="smart" data-tooltip-key="nav_mode_smart">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3.2"/><path d="m18.5 5.5-2 2M7.5 16.5l-2 2M18.5 18.5l-2-2M7.5 7.5l-2-2"/></svg>
+            <span class="nav-label" data-i18n="navModeSmart">التقسيم الذكي</span>
+          </button>
+        </div>
+
+        <button type="button" class="nav-item" data-nav="results" data-tooltip-key="nav_results">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+          <span class="nav-label" data-i18n="navResults">النتائج</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="history" data-tooltip-key="nav_history">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 18v-5h5"/><path d="M12 8v4l3 2"/></svg>
+          <span class="nav-label" data-i18n="navHistory">السجل</span>
+        </button>
+
+        <span class="nav-divider" aria-hidden="true"></span>
+
+        <button type="button" class="nav-item" data-nav="settings" id="navSettingsBtn" data-tooltip-key="nav_settings">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>
+          <span class="nav-label" data-i18n="navSettings">التخصيص</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="tour" id="tourReplayBtn" data-tooltip-key="nav_tour">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>
+          <span class="nav-label" data-i18n="navTour">جولة تعريفية</span>
+        </button>
+
+        <button type="button" class="nav-item nav-item-signout" data-nav="signout" id="signOutBtn" data-tooltip-key="nav_signout">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h-7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7"/><path d="M10 12h11M18 8l4 4-4 4"/></svg>
+          <span class="nav-label" data-i18n="navSignOut">تسجيل الخروج</span>
+        </button>
+      </nav>
+
+      <div class="header-status" id="healthStatus" role="status" aria-live="polite" tabindex="0" data-tooltip-key="health_status">
+        <span class="status-dot" id="healthDot" aria-hidden="true"></span>
+        <span id="healthText" data-i18n="healthChecking">جارٍ التحقق من حالة الخادم…</span>
+      </div>
+    </aside>
+
+    <!-- العمود الرئيسي -->
+    <div class="main-column">
+      <header class="topbar" id="siteHeader">
+        <div class="topbar-titles">
+          <p class="welcome-line" id="welcomeLine" data-i18n="welcomeGuest">مرحباً بك</p>
+          <h1 class="dashboard-title" id="viewTitle" data-i18n="view_dashboard">لوحة التحكم</h1>
+        </div>
+        <div class="topbar-actions">
+          <!-- مبدّل اللغة العربية / الإنجليزية -->
+          <button type="button" class="lang-toggle" id="langToggleBtn" data-lang-toggle data-tooltip-key="top_lang" aria-label="التبديل إلى اللغة الإنجليزية">
+            <span class="lang-pill active" data-lang-pill="ar">ع</span>
+            <span class="lang-pill" data-lang-pill="en">EN</span>
+          </button>
+
+          <!-- مبدّل الوضع الفاتح / الداكن -->
+          <button type="button" class="icon-btn theme-toggle" id="themeToggleBtn" data-theme-toggle data-tooltip-key="top_theme" aria-label="التبديل إلى الوضع الداكن">
+            <svg class="nav-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+            <svg class="nav-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+          </button>
+
+          <button type="button" class="icon-btn" id="topSearchBtn" data-i18n-aria="searchBtnAria" data-tooltip-key="top_search" aria-label="بحث في النتائج"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg></button>
+
+          <button type="button" class="icon-btn" id="topNotifyBtn" data-i18n-aria="notifyBtnAria" data-tooltip-key="top_notify" aria-label="حالة الخادم والتنبيهات"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></button>
+
+          <button type="button" class="icon-btn" id="settingsToggleBtn" aria-expanded="false" aria-controls="view-settings" data-i18n-aria="settingsBtnAria" data-tooltip-key="top_settings" aria-label="تخصيص الشركة والشخصية"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button>
+
+          <!-- شريحة المستخدم الحالي: رأس الشخصية ثلاثية الأبعاد مع شارة الإكسسوار المثبّتة -->
+          <div class="user-menu" id="userMenu" hidden tabindex="0" data-tooltip-key="top_user">
+            <span class="user-avatar-slot" id="userAvatarSlot" data-accessory="none" aria-hidden="true">
+              <img class="user-avatar-img" src="/static/images/avatar-3d-headshot.png" alt="" width="256" height="256" draggable="false" referrerpolicy="no-referrer">
+              <span class="user-avatar-pin" aria-hidden="true">
+                <svg class="badge-icon badge-glasses" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="7" cy="14" r="3.4"/><circle cx="17" cy="14" r="3.4"/><path d="M10.4 13h3.2M3.6 12.5 2 10M20.4 12.5 22 10"/></svg>
+                <svg class="badge-icon badge-headset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.6" y="13.5" width="4" height="6.5" rx="2"/><rect x="17.4" y="13.5" width="4" height="6.5" rx="2"/><path d="M20 20a4 4 0 0 1-4 2h-2"/></svg>
+                <svg class="badge-icon badge-sunglasses" viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 8.5h8l-1 5.2a4.4 4.4 0 0 1-8.6-.6zM13.5 8.5h8l-.9 4.6a4.4 4.4 0 0 1-8.6.6z"/></svg>
+              </span>
+            </span>
+            <span class="user-display" id="userDisplay"></span>
+          </div>
+        </div>
+      </header>
+
+      <main class="container">
+        <!-- عرض لوحة التحكم -->
+        <div class="view view-dashboard" id="view-dashboard" data-view="dashboard">
+          <section class="feature-banner" id="featureBanner" aria-label="الشخصية المساعدة" data-i18n-aria="bannerAria">
+            <div class="banner-copy">
+              <p class="banner-eyebrow"><span data-i18n="bannerEyebrowPre">مساعدك</span> <span data-avatar-name>فالكو</span> <span data-i18n="bannerEyebrowPost">جاهز</span></p>
+              <h2 class="banner-title" data-i18n="bannerTitle">حوّل بيانات الشحن إلى قرارات واضحة</h2>
+              <p class="subtitle" id="taglineDisplay">تحليل بيانات الشحن الجوي والبحري لأي شركة</p>
+              <div class="banner-actions">
+                <button type="button" class="btn btn-banner" id="bannerStartBtn" data-i18n="bannerStart" data-tooltip-key="banner_start">ابدأ التحليل</button>
+                <button type="button" class="btn btn-banner-ghost" id="bannerTourBtn" data-i18n="bannerTour" data-tooltip-key="banner_tour">جولة تعريفية</button>
+              </div>
+            </div>
+            <div class="banner-visual">
+              <button type="button" class="avatar-button" id="avatarButton" data-i18n-aria="avatarBtnAria" data-tooltip-key="banner_avatar" aria-label="الشخصية المساعدة: انقر لعرض نصيحة جديدة">
+                <span class="avatar-stage">
+                  <span class="avatar-tilt">
+                    <span class="avatar-root" data-accessory="none" data-cap-icon="plane-ship">
+                      <span class="avatar-disc" aria-hidden="true"></span>
+                      <img class="avatar-img" src="/static/images/mascot-3d.png" alt="3D shipping specialist" width="365" height="780" draggable="false" referrerpolicy="no-referrer">
+                      <span class="avatar-badge avatar-badge-accessory" aria-hidden="true">
+                        <svg class="badge-icon badge-glasses" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="7" cy="14" r="3.4"/><circle cx="17" cy="14" r="3.4"/><path d="M10.4 13h3.2M3.6 12.5 2 10M20.4 12.5 22 10"/></svg>
+                        <svg class="badge-icon badge-headset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.6" y="13.5" width="4" height="6.5" rx="2"/><rect x="17.4" y="13.5" width="4" height="6.5" rx="2"/><path d="M20 20a4 4 0 0 1-4 2h-2"/></svg>
+                        <svg class="badge-icon badge-sunglasses" viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 8.5h8l-1 5.2a4.4 4.4 0 0 1-8.6-.6zM13.5 8.5h8l-.9 4.6a4.4 4.4 0 0 1-8.6.6z"/></svg>
+                      </span>
+                      <span class="avatar-badge avatar-badge-cap" aria-hidden="true">
+                        <svg class="badge-icon badge-plane-ship" viewBox="0 0 24 24" fill="currentColor"><path d="M21 15.5v-2l-8-4.5V4.2a1.7 1.7 0 0 0-3.4 0V9L1.6 13.5v2l8-2.3v4.6l-2.4 1.6v1.6l4.1-1 4.1 1v-1.6L13 17.8v-4.6z" transform="scale(0.72) translate(1 -1)"/><path d="M3 20.5h18l-2.2 2.6H5.6z" transform="translate(0 -1.2)"/></svg>
+                        <svg class="badge-icon badge-plane" viewBox="0 0 24 24" fill="currentColor"><path d="M21 15.5v-2l-8-4.5V4.2a1.7 1.7 0 0 0-3.4 0V9L1.6 13.5v2l8-2.3v4.6l-2.4 1.6v1.6l4.1-1 4.1 1v-1.6L13 17.8v-4.6z"/></svg>
+                        <svg class="badge-icon badge-ship" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="5" r="2.4"/><path d="M12 7.4V21M5 13H2.8a9.2 9.2 0 0 0 18.4 0H19M8.5 10.5h7"/></svg>
+                        <svg class="badge-icon badge-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 8.5 12 3 3 8.5v7L12 21l9-5.5z"/><path d="M3 8.5 12 14l9-5.5M12 14v7"/></svg>
+                        <svg class="badge-icon badge-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>
+                      </span>
+                    </span>
+                  </span>
+                </span>
+                <span class="avatar-name" data-avatar-name>فالكو</span>
+              </button>
+              <div class="speech-bubble" id="avatarSpeech" role="status" aria-live="polite">أهلًا! أنا فالكو، محلّل بيانات شركتك. ارفع ملف الشحنات وسأبدأ التحليل.</div>
+            </div>
+          </section>
+
+          <section class="panel checklist-card" id="checklistCard" aria-labelledby="checklistTitle" hidden>
+            <div class="panel-head checklist-head">
+              <div>
+                <h2 id="checklistTitle"><span aria-hidden="true">✦</span> <span data-i18n="checklistTitle">خطواتك الأولى</span></h2>
+                <p id="checklistProgress" data-i18n="checklistProgressDefault">أكمل الخطوات التالية لتتعرف على المنصة بسرعة.</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-small" id="checklistDismissBtn" data-i18n="checklistDismiss" data-tooltip-key="checklist_dismiss">إخفاء القائمة</button>
+            </div>
+            <ul class="checklist-items">
+              <li class="checklist-item" data-checklist-item="upload" tabindex="0" role="button"><span class="checklist-mark" aria-hidden="true">○</span><span data-i18n="checklistUpload">ارفع أول ملف بيانات</span></li>
+              <li class="checklist-item" data-checklist-item="customize" tabindex="0" role="button"><span class="checklist-mark" aria-hidden="true">○</span><span data-i18n="checklistCustomize">خصّص هوية شركتك والشخصية</span></li>
+              <li class="checklist-item" data-checklist-item="analysis" tabindex="0" role="button"><span class="checklist-mark" aria-hidden="true">○</span><span data-i18n="checklistAnalysis">شغّل أول تحليل</span></li>
+            </ul>
+          </section>
+
+          <section class="panel quick-actions-card" aria-labelledby="quickActionsTitle">
+            <div class="panel-head">
+              <h2 id="quickActionsTitle" data-i18n="quickActionsTitle">إجراءات سريعة</h2>
+              <p data-i18n="quickActionsSub">اختصر الطريق إلى أهم ما تحتاجه اليوم.</p>
+            </div>
+            <div class="quick-actions">
+              <button type="button" class="btn btn-primary" id="quickStartBtn" data-i18n="quickStartBtn" data-tooltip-key="quick_start">ابدأ تحليلاً جديداً</button>
+              <button type="button" class="btn btn-ghost" id="quickCustomizeBtn" data-i18n="quickCustomizeBtn" data-tooltip-key="quick_customize">خصّص شركتك والشخصية</button>
+              <button type="button" class="btn btn-ghost" id="quickTourBtn" data-i18n="quickTourBtn" data-tooltip-key="quick_tour">جولة تعريفية</button>
+            </div>
+          </section>
+
+          <div class="dashboard-panels">
+            <section class="panel" id="lastRunPanel" aria-labelledby="lastRunTitle">
+              <div class="panel-head">
+                <h2 id="lastRunTitle" data-i18n="lastRunTitle">آخر تحليل</h2>
+                <p id="lastRunMeta" data-i18n="lastRunMetaDefault">مؤشرات أحدث عملية تحليل نفّذتها بهذا الحساب.</p>
+              </div>
+              <div class="kpi-grid kpi-grid-compact" id="lastRunKpis"></div>
+              <p class="empty-message" id="lastRunEmpty" data-i18n="lastRunEmpty">لا يوجد تحليل سابق بعد. ابدأ أول تحليل وستظهر مؤشراته هنا.</p>
+            </section>
+
+            <section class="panel" id="recentHistoryPanel" aria-labelledby="recentHistoryTitle">
+              <div class="panel-head">
+                <h2 id="recentHistoryTitle" data-i18n="recentHistoryTitle">أحدث العمليات</h2>
+                <p data-i18n="recentHistorySub">آخر عمليات التحليل المسجلة على المنصة.</p>
+              </div>
+              <ul class="recent-history-list" id="recentHistoryList"></ul>
+              <p class="empty-message" id="recentHistoryEmpty" data-i18n="recentHistoryEmpty" hidden>لا توجد عمليات سابقة بعد.</p>
+              <button type="button" class="btn btn-ghost btn-small" id="viewAllHistoryBtn" data-i18n="viewAllHistoryBtn" data-tooltip-key="view_all_history">عرض السجل كاملاً</button>
+            </section>
+          </div>
+
+          <section class="panel" id="modeShortcutsPanel" aria-labelledby="modeShortcutsTitle">
+            <div class="panel-head">
+              <h2 id="modeShortcutsTitle" data-i18n="modeShortcutsTitle">أوضاع التحليل</h2>
+              <p data-i18n="modeShortcutsSub">اختر وضعًا للبدء مباشرة، ويمكنك تغييره لاحقًا من عرض التحليل.</p>
+            </div>
+            <div class="mode-shortcuts">
+              <button type="button" class="mode-shortcut" data-mode-shortcut="shipment" data-tooltip-key="nav_mode_shipment">
+                <span class="mode-icon" aria-hidden="true">✈</span>
+                <span class="mode-name" data-i18n="mode_shipment">تحليل الشحنات</span>
+                <span class="mode-desc" data-i18n="shortcutShipmentDesc">تصنيف العملاء وحركة الشحنات الشهرية.</span>
+              </button>
+              <button type="button" class="mode-shortcut" data-mode-shortcut="activity" data-tooltip-key="nav_mode_activity">
+                <span class="mode-icon" aria-hidden="true">◉</span>
+                <span class="mode-name" data-i18n="mode_activity">نشاط العملاء</span>
+                <span class="mode-desc" data-i18n="shortcutActivityDesc">العملاء النشطون والخاملون وحداثة التعامل.</span>
+              </button>
+              <button type="button" class="mode-shortcut" data-mode-shortcut="comprehensive" data-tooltip-key="nav_mode_comprehensive">
+                <span class="mode-icon" aria-hidden="true">▦</span>
+                <span class="mode-name" data-i18n="mode_comprehensive">التحليل الشامل</span>
+                <span class="mode-desc" data-i18n="shortcutComprehensiveDesc">الشحنات والنشاط معًا في صورة واحدة.</span>
+              </button>
+              <button type="button" class="mode-shortcut" data-mode-shortcut="smart" data-tooltip-key="nav_mode_smart">
+                <span class="mode-icon" aria-hidden="true">✦</span>
+                <span class="mode-name" data-i18n="mode_smart">التقسيم الذكي</span>
+                <span class="mode-desc" data-i18n="shortcutSmartDesc">مجموعات عملاء متشابهة بخوارزمية K-Means.</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- عرض التحليل -->
+        <div class="view view-analysis" id="view-analysis" data-view="analysis" hidden>
+          <div class="dashboard-grid">
+            <section class="panel" id="modePanel" aria-labelledby="modeTitle">
+              <div class="panel-head">
+                <h2 id="modeTitle"><span class="step-badge" data-i18n="step1Badge">١</span> <span data-i18n="modePanelTitle">اختر وضع التحليل</span></h2>
+                <p data-i18n="modePanelSub">اختر نوع التحليل المناسب لملف البيانات الذي ستقوم برفعه.</p>
+              </div>
+              <div class="mode-grid" id="modeGrid" role="radiogroup" aria-label="وضع التحليل" data-i18n-aria="navModesGroup">
+                <button type="button" class="mode-card selected" data-mode="shipment" role="radio" aria-checked="true" data-tooltip-key="nav_mode_shipment">
+                  <span class="mode-icon" aria-hidden="true">✈</span>
+                  <span class="mode-name" data-i18n="mode_shipment">تحليل الشحنات</span>
+                  <span class="mode-desc" data-i18n="modeShipmentDesc">تحليل شحنات ملف واحد: تصنيف العملاء حسب حجم الشحنات والوزن، ومتابعة الحركة الشهرية.</span>
+                </button>
+                <button type="button" class="mode-card" data-mode="activity" role="radio" aria-checked="false" data-tooltip-key="nav_mode_activity">
+                  <span class="mode-icon" aria-hidden="true">◉</span>
+                  <span class="mode-name" data-i18n="mode_activity">نشاط العملاء</span>
+                  <span class="mode-desc" data-i18n="modeActivityDesc">قياس حداثة نشاط كل عميل وتكرار تعامله، واكتشاف العملاء النشطين والخاملين.</span>
+                </button>
+                <button type="button" class="mode-card" data-mode="comprehensive" role="radio" aria-checked="false" data-tooltip-key="nav_mode_comprehensive">
+                  <span class="mode-icon" aria-hidden="true">▦</span>
+                  <span class="mode-name" data-i18n="mode_comprehensive">التحليل الشامل</span>
+                  <span class="mode-desc" data-i18n="modeComprehensiveDesc">صورة متكاملة تجمع الشحنات والنشاط معًا لتقييم قيمة كل عميل وتصنيفه العام.</span>
+                </button>
+                <button type="button" class="mode-card" data-mode="smart" role="radio" aria-checked="false" data-tooltip-key="nav_mode_smart">
+                  <span class="mode-icon" aria-hidden="true">✦</span>
+                  <span class="mode-name" data-i18n="mode_smart">التقسيم الذكي</span>
+                  <span class="mode-desc" data-i18n="modeSmartDesc">تقسيم العملاء إلى مجموعات متشابهة بخوارزمية K-Means مع قياس جودة التقسيم.</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="panel" id="uploadPanel" aria-labelledby="uploadTitle">
+              <div class="panel-head">
+                <h2 id="uploadTitle"><span class="step-badge" data-i18n="step2Badge">٢</span> <span data-i18n="uploadPanelTitle">ارفع ملف البيانات</span></h2>
+                <p data-i18n="uploadPanelSub">الملفات المدعومة: إكسل بصيغة ‎.xlsx‎ أو ‎.xls‎ أو ‎.xlsm‎، أو ملف ‎.csv‎.</p>
+              </div>
+
+              <div class="drop-zone" id="dropZone" tabindex="0" role="button" data-i18n-aria="dropZoneAria" data-tooltip-key="drop_zone"
+                   aria-label="منطقة رفع الملف: اسحب ملف البيانات وأفلته هنا أو انقر للاختيار">
+                <div class="drop-icon" aria-hidden="true">⬆</div>
+                <p class="drop-main" data-i18n="dropMain">اسحب ملف البيانات وأفلته هنا</p>
+                <p class="drop-sub" data-i18n="dropSubFormats">الصيغ المدعومة: ‎.xlsx‎ و‎.xls‎ و‎.xlsm‎ و‎.csv‎</p>
+                <p class="drop-sub" data-i18n="dropSubClick">أو انقر للاختيار من جهازك</p>
+                <p class="file-name" id="fileName" hidden></p>
+              </div>
+              <input type="file" id="fileInput" accept=".xlsx,.xls,.xlsm,.csv" hidden>
+
+              <div class="sheet-row" id="sheetRow" hidden>
+                <label for="sheetSelect" data-i18n="sheetLabel">ورقة العمل:</label>
+                <select id="sheetSelect" disabled data-tooltip-key="sheet_select"></select>
+                <span class="spinner spinner-dark" id="sheetSpinner" hidden aria-hidden="true"></span>
+                <span class="sheet-hint" id="sheetHint" role="status" aria-live="polite"></span>
+              </div>
+
+              <div class="actions-row">
+                <button type="button" class="btn btn-primary btn-analyze" id="analyzeBtn" disabled data-tooltip-key="analyze_btn">
+                  <span class="spinner" id="analyzeSpinner" hidden aria-hidden="true"></span>
+                  <span id="analyzeBtnText" data-i18n="analyzeBtnIdle">بدء التحليل</span>
+                </button>
+                <button type="button" class="btn btn-ghost" id="clearBtn" disabled data-i18n="clearBtn" data-tooltip-key="clear_btn">مسح الاختيار</button>
+              </div>
+
+              <div class="error-box" id="errorBox" role="alert" hidden>
+                <p class="error-message"><strong data-i18n="errorPrefix">تنبيه:</strong> <span id="errorText"></span></p>
+                <button type="button" class="error-close" id="errorCloseBtn" data-i18n-aria="errorCloseAria" aria-label="إغلاق رسالة التنبيه">✕</button>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel analysis-tip" id="analysisTip" aria-label="الشخصية المساعدة" data-i18n-aria="bannerAria">
+            <span class="analysis-tip-badge" data-avatar-name>فالكو</span>
+            <p class="analysis-tip-text" id="analysisTipText">اختر وضع التحليل ثم ارفع أي ملف إكسل أو CSV، وسأتعرف على أعمدته تلقائيًا.</p>
+          </section>
+        </div>
+
+        <!-- عرض النتائج -->
+        <div class="view view-results" id="view-results" data-view="results" hidden>
+          <section class="panel results-empty" id="resultsEmpty" aria-labelledby="resultsEmptyTitle">
+            <div class="results-empty-avatar" id="resultsEmptyAvatarSlot" aria-hidden="true"></div>
+            <h2 id="resultsEmptyTitle" data-i18n="resultsEmptyTitle">لا توجد نتائج بعد</h2>
+            <p><span data-i18n="resultsEmptyPre">لم يُنفَّذ أي تحليل في هذه الجلسة بعد. ارفع ملف بياناتك وسيعرض</span> <span data-avatar-name>فالكو</span> <span data-i18n="resultsEmptyPost">المؤشرات والرسوم والجدول هنا.</span></p>
+            <button type="button" class="btn btn-primary" id="resultsEmptyStartBtn" data-i18n="resultsEmptyStartBtn" data-tooltip-key="quick_start">ابدأ تحليلاً</button>
+          </section>
+
+          <section class="panel" id="resultsPanel" aria-labelledby="resultsTitle" hidden>
+            <div class="panel-head">
+              <h2 id="resultsTitle"><span class="step-badge" data-i18n="step3Badge">٣</span> <span id="resultsHeading" data-i18n="resultsDefaultHeading">نتائج التحليل</span></h2>
+              <p id="resultsMeta"></p>
+            </div>
+
+            <div class="summary-box" id="summaryBox" hidden>
+              <h3 id="summaryTitle">ملخص فالكو</h3>
+              <p id="summaryText"></p>
+            </div>
+
+            <div class="result-note" id="resultNoteBox" role="note" hidden>
+              <strong data-i18n="notePrefix">ملاحظة:</strong> <span id="resultNoteText"></span>
+            </div>
+
+            <div class="kpi-grid" id="kpiGrid"></div>
+
+            <div class="charts-grid">
+              <div class="chart-card">
+                <h3 data-i18n="chartClassificationTitle">توزيع التصنيف</h3>
+                <div class="chart-body" id="classificationChart"></div>
+              </div>
+              <div class="chart-card">
+                <h3 data-i18n="chartMonthlyTitle">الحركة الشهرية</h3>
+                <div class="chart-body" id="monthlyChart"></div>
+              </div>
+            </div>
+
+            <div class="table-tools">
+              <div class="search-wrap">
+                <label for="searchInput" data-i18n="searchResultsLabel">بحث في النتائج:</label>
+                <input type="search" id="searchInput" data-i18n-placeholder="searchResultsPlaceholder" data-tooltip-key="search_input" placeholder="ابحث باسم العميل أو أي قيمة…">
+              </div>
+              <div class="export-wrap">
+                <button type="button" class="btn btn-export" id="exportExcelBtn" data-i18n="exportExcelBtn" data-tooltip-key="export_excel">تصدير Excel</button>
+                <button type="button" class="btn btn-export btn-export-csv" id="exportCsvBtn" data-i18n="exportCsvBtn" data-tooltip-key="export_csv">تصدير CSV</button>
+              </div>
+            </div>
+            <p class="table-hint" data-i18n="tableHint">انقر على عنوان أي عمود للترتيب، وانقر على أي صف لعرض تفاصيل العميل كاملة.</p>
+
+            <div class="table-wrap">
+              <table class="data-table" id="resultsTable">
+                <thead id="resultsHead"></thead>
+                <tbody id="resultsBody"></tbody>
+              </table>
+              <p class="empty-message" id="tableEmpty" data-i18n="tableEmptySearch" hidden>لا توجد سجلات مطابقة لبحثك.</p>
+            </div>
+
+            <div class="pagination">
+              <button type="button" class="btn btn-ghost" id="prevPageBtn" data-i18n="prevPageBtn" data-tooltip-key="prev_page">السابق</button>
+              <span class="page-info" id="pageInfo"></span>
+              <button type="button" class="btn btn-ghost" id="nextPageBtn" data-i18n="nextPageBtn" data-tooltip-key="next_page">التالي</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- عرض السجل -->
+        <div class="view view-history" id="view-history" data-view="history" hidden>
+          <section class="panel" id="historyPanel" aria-labelledby="historyTitle">
+            <div class="panel-head">
+              <h2 id="historyTitle" data-i18n="historyTitle">سجل عمليات التحليل</h2>
+              <p data-i18n="historySub">آخر العمليات المنفذة على المنصة (بيانات وصفية فقط، دون محتوى الملفات).</p>
+            </div>
+            <div class="table-wrap" id="historyWrap">
+              <table class="data-table" id="historyTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="historyColDate">التاريخ والوقت</th>
+                    <th data-i18n="historyColMode">وضع التحليل</th>
+                    <th data-i18n="historyColFile">اسم الملف</th>
+                    <th data-i18n="historyColRows">عدد السجلات</th>
+                    <th data-i18n="historyColCustomers">عدد العملاء</th>
+                    <th data-i18n="historyColKpis">ملخص المؤشرات</th>
+                  </tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+              </table>
+              <p class="empty-message" id="historyEmpty" data-i18n="historyEmpty" hidden>لا توجد عمليات تحليل سابقة بعد. ارفع أول ملف لبدء التحليل.</p>
+            </div>
+          </section>
+
+          <section class="privacy-note" aria-label="الخصوصية" data-i18n-aria="privacyStrong">
+            <strong data-i18n="privacyStrong">الخصوصية:</strong>
+            <span data-i18n="privacyText">تُعالَج بيانات ملفك في ذاكرة الخادم أثناء التحليل فقط ولا تُحفَظ محتويات الملف؛ ما يُخزَّن هو بيانات وصفية عن عملية التحليل فقط (اسم الملف والوضع وعدد السجلات والعملاء) لعرضها في السجل أعلاه.</span>
+          </section>
+        </div>
+
+        <!-- عرض التخصيص -->
+        <div class="view view-settings" id="view-settings" data-view="settings" hidden>
+          <section class="panel settings-panel" id="settingsPanel" aria-labelledby="settingsTitle">
+            <div class="panel-head">
+              <h2 id="settingsTitle"><span aria-hidden="true">⚙</span> <span data-i18n="settingsTitle">تخصيص الشركة والشخصية</span></h2>
+              <p data-i18n="settingsSub">اجعل المنصة بهوية شركتك: الاسم والألوان والشعار وشكل الشخصية المساعدة. تُطبَّق التغييرات فورًا وتُحفظ في هذا المتصفح.</p>
+            </div>
+            <div class="settings-layout">
+              <div class="settings-fields">
+                <div class="settings-grid">
+                  <label class="settings-field">
+                    <span class="field-label" data-i18n="fieldCompanyName">اسم الشركة</span>
+                    <input type="text" id="companyNameInput" maxlength="60" data-i18n-placeholder="defaultCompany" placeholder="شركتك">
+                  </label>
+                  <label class="settings-field">
+                    <span class="field-label" data-i18n="fieldTagline">الشعار النصي</span>
+                    <input type="text" id="taglineInput" maxlength="90" data-i18n-placeholder="defaultTagline" placeholder="تحليل بيانات الشحن الجوي والبحري لأي شركة">
+                  </label>
+                  <label class="settings-field">
+                    <span class="field-label" data-i18n="fieldPrimaryColor">اللون الأساسي</span>
+                    <input type="color" id="primaryColorInput" value="#0d2fa0">
+                  </label>
+                  <label class="settings-field">
+                    <span class="field-label" data-i18n="fieldAccentColor">لون التمييز</span>
+                    <input type="color" id="accentColorInput" value="#f27405">
+                  </label>
+                  <label class="settings-field">
+                    <span class="field-label" data-i18n="fieldLogoUpload">شعار الشركة (صورة حتى 512 كيلوبايت)</span>
+                    <input type="file" id="logoInput" accept="image/*">
+                  </label>
+                  <div class="settings-field">
+                    <span class="field-label" data-i18n="fieldLogoPreview">معاينة الشعار</span>
+                    <div class="logo-preview-row">
+                      <img id="logoPreview" class="logo-preview" alt="Logo preview" hidden>
+                      <button type="button" class="btn btn-ghost btn-small" id="removeLogoBtn" data-i18n="removeLogoBtn" data-tooltip-key="remove_logo">إزالة الشعار</button>
+                    </div>
+                  </div>
+                </div>
+
+                <h3 class="settings-subtitle" data-i18n="settingsAvatarSubtitle">الشخصية المساعدة</h3>
+                <div class="settings-grid">
+                  <label class="settings-field">
+                    <span class="field-label" data-i18n="fieldAvatarName">اسم الشخصية</span>
+                    <input type="text" id="avatarNameInput" maxlength="30" data-i18n-placeholder="defaultAvatarName" placeholder="فالكو">
+                  </label>
+                  <label class="settings-field">
+                    <span class="field-label" data-i18n="fieldSkinGlow">لون توهّج خلفية الشخصية</span>
+                    <input type="color" id="skinColorInput" value="#f2c49b">
+                  </label>
+                  <div class="settings-field">
+                    <span class="field-label" data-i18n="fieldGlowPresets">درجات توهّج جاهزة</span>
+                    <div class="skin-presets">
+                      <button type="button" class="skin-preset" data-skin="#ffe0bd" style="background:#ffe0bd" aria-label="#ffe0bd"></button>
+                      <button type="button" class="skin-preset" data-skin="#f2c49b" style="background:#f2c49b" aria-label="#f2c49b"></button>
+                      <button type="button" class="skin-preset" data-skin="#d99e6a" style="background:#d99e6a" aria-label="#d99e6a"></button>
+                      <button type="button" class="skin-preset" data-skin="#a96b3f" style="background:#a96b3f" aria-label="#a96b3f"></button>
+                      <button type="button" class="skin-preset" data-skin="#6f4326" style="background:#6f4326" aria-label="#6f4326"></button>
+                    </div>
+                  </div>
+                  <label class="settings-field">
+                    <span class="field-label" data-i18n="fieldDiscColor">لون قرص خلفية الشخصية</span>
+                    <input type="color" id="capColorInput" value="#0d2fa0">
+                  </label>
+                  <label class="settings-field">
+                    <span class="field-label" data-i18n="fieldFrameColor">لون إطار الشخصية</span>
+                    <input type="color" id="uniformColorInput" value="#0d2fa0">
+                  </label>
+                  <label class="settings-field">
+                    <span class="field-label" data-i18n="fieldShadowColor">لون ظل إطار الشخصية</span>
+                    <input type="color" id="hairColorInput" value="#2b2118">
+                  </label>
+                  <label class="settings-field">
+                    <span class="field-label" data-i18n="fieldAccessoryBadge">شارة الإكسسوار</span>
+                    <select id="accessorySelect" data-tooltip-key="accessory_select">
+                      <option value="none" data-i18n="accNone">بدون إكسسوار</option>
+                      <option value="glasses" data-i18n="accGlasses">نظارات</option>
+                      <option value="headset" data-i18n="accHeadset">سماعة رأس</option>
+                      <option value="sunglasses" data-i18n="accSunglasses">نظارات شمسية</option>
+                    </select>
+                  </label>
+                  <label class="settings-field">
+                    <span class="field-label" data-i18n="fieldCapIconBadge">شارة أيقونة القبعة</span>
+                    <select id="capIconSelect" data-tooltip-key="cap_icon_select">
+                      <option value="plane-ship" data-i18n="capPlaneShip">طائرة وسفينة</option>
+                      <option value="plane" data-i18n="capPlane">طائرة</option>
+                      <option value="ship" data-i18n="capShip">سفينة</option>
+                      <option value="box" data-i18n="capBox">صندوق شحن</option>
+                      <option value="chart" data-i18n="capChart">رسم بياني</option>
+                    </select>
+                  </label>
+                </div>
+
+                <p class="settings-note" data-i18n="settingsAvatarNote">الشخصية صورة ثلاثية الأبعاد واقعية؛ تتحكم الألوان أعلاه في هالة الخلفية والإطار، وتُثبَّت شارة الإكسسوار مباشرة على سترة الشخصية وشارة القبعة على مقدمة قبعتها.</p>
+
+                <div class="settings-actions">
+                  <button type="button" class="btn btn-export" id="exportSettingsBtn" data-i18n="exportSettingsBtn" data-tooltip-key="export_settings">تصدير الإعدادات JSON</button>
+                  <button type="button" class="btn btn-ghost" id="importSettingsBtn" data-i18n="importSettingsBtn" data-tooltip-key="import_settings">استيراد الإعدادات</button>
+                  <input type="file" id="importSettingsInput" accept=".json,application/json" hidden>
+                  <button type="button" class="btn btn-ghost" id="resetSettingsBtn" data-i18n="resetSettingsBtn" data-tooltip-key="reset_settings">إعادة الإعدادات الافتراضية</button>
+                </div>
+                <p class="settings-note" data-i18n="settingsStorageNote">تُحفظ الإعدادات محليًا في متصفحك فقط، ويمكنك تصديرها كملف JSON لمشاركتها مع فريق شركتك أو نقلها لجهاز آخر.</p>
+              </div>
+
+              <div class="avatar-preview-box">
+                <div class="avatar-stage avatar-preview-stage">
+                  <div class="avatar-tilt">
+                    <span class="avatar-root" data-accessory="none" data-cap-icon="plane-ship">
+                      <span class="avatar-disc" aria-hidden="true"></span>
+                      <img class="avatar-img" src="/static/images/mascot-3d.png" alt="3D shipping specialist preview" width="365" height="780" draggable="false" referrerpolicy="no-referrer">
+                      <span class="avatar-badge avatar-badge-accessory" aria-hidden="true">
+                        <svg class="badge-icon badge-glasses" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="7" cy="14" r="3.4"/><circle cx="17" cy="14" r="3.4"/><path d="M10.4 13h3.2M3.6 12.5 2 10M20.4 12.5 22 10"/></svg>
+                        <svg class="badge-icon badge-headset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.6" y="13.5" width="4" height="6.5" rx="2"/><rect x="17.4" y="13.5" width="4" height="6.5" rx="2"/><path d="M20 20a4 4 0 0 1-4 2h-2"/></svg>
+                        <svg class="badge-icon badge-sunglasses" viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 8.5h8l-1 5.2a4.4 4.4 0 0 1-8.6-.6zM13.5 8.5h8l-.9 4.6a4.4 4.4 0 0 1-8.6.6z"/></svg>
+                      </span>
+                      <span class="avatar-badge avatar-badge-cap" aria-hidden="true">
+                        <svg class="badge-icon badge-plane-ship" viewBox="0 0 24 24" fill="currentColor"><path d="M21 15.5v-2l-8-4.5V4.2a1.7 1.7 0 0 0-3.4 0V9L1.6 13.5v2l8-2.3v4.6l-2.4 1.6v1.6l4.1-1 4.1 1v-1.6L13 17.8v-4.6z" transform="scale(0.72) translate(1 -1)"/><path d="M3 20.5h18l-2.2 2.6H5.6z" transform="translate(0 -1.2)"/></svg>
+                        <svg class="badge-icon badge-plane" viewBox="0 0 24 24" fill="currentColor"><path d="M21 15.5v-2l-8-4.5V4.2a1.7 1.7 0 0 0-3.4 0V9L1.6 13.5v2l8-2.3v4.6l-2.4 1.6v1.6l4.1-1 4.1 1v-1.6L13 17.8v-4.6z"/></svg>
+                        <svg class="badge-icon badge-ship" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="5" r="2.4"/><path d="M12 7.4V21M5 13H2.8a9.2 9.2 0 0 0 18.4 0H19M8.5 10.5h7"/></svg>
+                        <svg class="badge-icon badge-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 8.5 12 3 3 8.5v7L12 21l9-5.5z"/><path d="M3 8.5 12 14l9-5.5M12 14v7"/></svg>
+                        <svg class="badge-icon badge-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>
+                      </span>
+                    </span>
+                  </div>
+                </div>
+                <p class="avatar-preview-name" data-avatar-name>فالكو</p>
+                <p class="avatar-preview-hint" data-i18n="avatarPreviewHint">معاينة حية للشخصية وشاراتها المثبّتة</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <p id="footerText">محلّل الشحن الذكي — شركتك · تحليل بيانات الشحن الجوي والبحري</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- بوابة الدخول -->
+  <div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-card">
+      <div class="auth-topbar">
+        <button type="button" class="lang-toggle lang-toggle-compact" data-lang-toggle data-tooltip-key="top_lang" aria-label="التبديل إلى اللغة الإنجليزية">
+          <span class="lang-pill active" data-lang-pill="ar">ع</span>
+          <span class="lang-pill" data-lang-pill="en">EN</span>
+        </button>
+        <button type="button" class="icon-btn icon-btn-sm theme-toggle" data-theme-toggle data-tooltip-key="top_theme" aria-label="التبديل إلى الوضع الداكن">
+          <svg class="nav-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+          <svg class="nav-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        </button>
+      </div>
+
+      <div class="auth-avatar" id="authAvatarSlot" aria-hidden="true"></div>
+      <h2 class="auth-title" id="authTitle" data-i18n="productName">محلّل الشحن الذكي</h2>
+      <p class="auth-tagline" data-i18n="authTagline">حوّل ملفات شحناتك إلى مؤشرات ورسوم وتصنيف للعملاء في دقائق، بهوية شركتك الخاصة.</p>
+      <div class="speech-bubble auth-speech" id="authSpeech" role="status" aria-live="polite">أهلًا! أنا فالكو. سجّل دخولك أو أنشئ حساب شركتك، وسأرافقك في جولة سريعة.</div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab selected" id="signInTab" role="tab" aria-selected="true" aria-controls="signInForm" data-i18n="authTabSignIn">تسجيل الدخول</button>
+        <button type="button" class="auth-tab" id="signUpTab" role="tab" aria-selected="false" aria-controls="signUpForm" data-i18n="authTabSignUp">إنشاء حساب</button>
+      </div>
+
+      <div class="error-box auth-error" id="authError" role="alert" hidden>
+        <p class="error-message"><strong data-i18n="errorPrefix">تنبيه:</strong> <span id="authErrorText"></span></p>
+      </div>
+
+      <form class="auth-form" id="signInForm" novalidate>
+        <label class="settings-field">
+          <span class="field-label" data-i18n="authFieldEmail">البريد الإلكتروني</span>
+          <input type="email" id="signInEmail" class="auth-input-ltr" autocomplete="email" placeholder="name@company.com">
+        </label>
+        <label class="settings-field">
+          <span class="field-label" data-i18n="authFieldPassword">كلمة المرور</span>
+          <span class="auth-password-wrap">
+            <input type="password" id="signInPassword" class="auth-input-ltr" autocomplete="current-password" placeholder="••••••••">
+            <button type="button" class="btn btn-ghost btn-small auth-toggle-password" data-toggle-password="signInPassword" data-i18n="authShowPassword" data-i18n-aria="authShowPasswordAria" aria-label="إظهار كلمة المرور">إظهار</button>
+          </span>
+        </label>
+        <label class="auth-remember">
+          <input type="checkbox" id="signInRemember" checked>
+          <span data-i18n="authRememberMe">تذكّرني على هذا الجهاز</span>
+        </label>
+        <button type="submit" class="btn btn-primary auth-submit" id="signInBtn" data-i18n="authSignInBtn">تسجيل الدخول</button>
+      </form>
+
+      <form class="auth-form" id="signUpForm" novalidate hidden>
+        <label class="settings-field">
+          <span class="field-label" data-i18n="fieldCompanyName">اسم الشركة</span>
+          <input type="text" id="signUpCompany" maxlength="60" autocomplete="organization" data-i18n-placeholder="authPlaceholderCompany" placeholder="اسم شركتك">
+        </label>
+        <label class="settings-field">
+          <span class="field-label" data-i18n="authFieldUserName">اسم المستخدم</span>
+          <input type="text" id="signUpUser" maxlength="60" autocomplete="name" data-i18n-placeholder="authPlaceholderUser" placeholder="اسمك">
+        </label>
+        <label class="settings-field">
+          <span class="field-label" data-i18n="authFieldEmail">البريد الإلكتروني</span>
+          <input type="email" id="signUpEmail" class="auth-input-ltr" autocomplete="email" placeholder="name@company.com">
+        </label>
+        <label class="settings-field">
+          <span class="field-label" data-i18n="authFieldPassword">كلمة المرور</span>
+          <span class="auth-password-wrap">
+            <input type="password" id="signUpPassword" class="auth-input-ltr" autocomplete="new-password" data-i18n-placeholder="authPlaceholderNewPassword" placeholder="8 أحرف على الأقل">
+            <button type="button" class="btn btn-ghost btn-small auth-toggle-password" data-toggle-password="signUpPassword" data-i18n="authShowPassword" data-i18n-aria="authShowPasswordAria" aria-label="إظهار كلمة المرور">إظهار</button>
+          </span>
+        </label>
+        <div class="auth-strength" aria-live="polite">
+          <div class="auth-strength-track"><div class="auth-strength-bar" id="passwordStrengthBar"></div></div>
+          <p class="auth-strength-text" id="passwordStrengthText" data-i18n="pwDefaultHint">استخدم 8 أحرف على الأقل، ويفضّل مزج الحروف والأرقام والرموز.</p>
+        </div>
+        <label class="settings-field">
+          <span class="field-label" data-i18n="authFieldConfirmPassword">تأكيد كلمة المرور</span>
+          <span class="auth-password-wrap">
+            <input type="password" id="signUpConfirm" class="auth-input-ltr" autocomplete="new-password" data-i18n-placeholder="authPlaceholderConfirm" placeholder="أعد كتابة كلمة المرور">
+            <button type="button" class="btn btn-ghost btn-small auth-toggle-password" data-toggle-password="signUpConfirm" data-i18n="authShowPassword" data-i18n-aria="authShowPasswordAria" aria-label="إظهار كلمة المرور">إظهار</button>
+          </span>
+        </label>
+        <label class="auth-remember">
+          <input type="checkbox" id="signUpRemember" checked>
+          <span data-i18n="authRememberMe">تذكّرني على هذا الجهاز</span>
+        </label>
+        <button type="submit" class="btn btn-primary auth-submit" id="signUpBtn" data-i18n="authSignUpBtn">إنشاء الحساب والبدء</button>
+      </form>
+
+      <div class="auth-divider" aria-hidden="true"><span data-i18n="authOr">أو</span></div>
+      <button type="button" class="btn btn-ghost auth-guest" id="guestBtn" data-i18n="authGuestBtn">الدخول كضيف للتجربة</button>
+      <p class="auth-note" data-i18n="authLocalNote">الحسابات في هذه النسخة محلية في متصفحك فقط ولا تُرسل إلى خادم؛ كلمة المرور لا تُحفظ نصيًا أبدًا بل بصمة مشفّرة مملّحة.</p>
+    </div>
+  </div>
+
+  <!-- الجولة التعريفية -->
+  <div class="tour-overlay" id="tourOverlay" hidden>
+    <div class="tour-card" id="tourCard" role="dialog" aria-modal="false" aria-labelledby="tourTitle" data-placement="bottom-sheet">
+      <span class="tour-arrow" id="tourArrow" aria-hidden="true"></span>
+      <div class="tour-scroll">
+        <div class="tour-head">
+          <div class="tour-avatar" id="tourAvatarSlot" aria-hidden="true"></div>
+          <div class="tour-head-text">
+            <p class="tour-step-label" id="tourStepLabel">خطوة ١ من ٧</p>
+            <h3 class="tour-title" id="tourTitle">أهلًا بك</h3>
+          </div>
+        </div>
+        <div class="tour-body">
+          <div class="speech-bubble tour-speech" id="tourText" role="status" aria-live="polite"></div>
+          <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
+          <div class="tour-actions">
+            <button type="button" class="btn btn-ghost btn-small" id="tourSkipBtn" data-i18n="tourSkip">تخطي الجولة</button>
+            <span class="tour-actions-spacer"></span>
+            <button type="button" class="btn btn-ghost btn-small" id="tourBackBtn" data-i18n="tourBack">السابق</button>
+            <button type="button" class="btn btn-primary btn-small" id="tourNextBtn" data-i18n="tourNext">التالي</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تفاصيل العميل -->
+  <div class="modal-overlay" id="modalOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle" data-i18n="modalDefaultTitle">تفاصيل العميل</h3>
+        <button type="button" class="modal-close" id="modalCloseBtn" data-i18n-aria="modalCloseAria" aria-label="إغلاق نافذة التفاصيل">✕</button>
+      </div>
+      <dl class="modal-body" id="modalBody"></dl>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" id="modalOkBtn" data-i18n="modalOkBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- رسالة تنبيه عائمة -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- تلميح السياق العائم (Tooltip) -->
+  <div class="app-tooltip" id="appTooltip" role="tooltip" data-placement="top" hidden>
+    <div class="app-tooltip-title" id="appTooltipTitle"></div>
+    <div class="app-tooltip-desc" id="appTooltipDesc"></div>
+    <span class="app-tooltip-arrow" id="appTooltipArrow" aria-hidden="true"></span>
+  </div>
+
+  <script src="/static/js/i18n.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "Smart Shipping Analyzer",
+  "description": "White-label shipping and customer analytics platform (Arabic RTL UI) for air, sea, transfers, customer activity, and K-Means segmentation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
