@@ -153,6 +153,7 @@ const els = {
   userMenu: document.getElementById("userMenu"),
   userDisplay: document.getElementById("userDisplay"),
   signOutBtn: document.getElementById("signOutBtn"),
+  mobileSignOutBtn: document.getElementById("mobileSignOutBtn"),
   tourReplayBtn: document.getElementById("tourReplayBtn"),
   tourOverlay: document.getElementById("tourOverlay"),
   tourCard: document.getElementById("tourCard"),
@@ -2336,7 +2337,11 @@ function positionTourCard() {
   /* المرور الأول: قياس البطاقة بعرضها القياسي */
   card.classList.remove("tour-compact");
   card.style.width = "";
-  const viewport = { width: window.innerWidth, height: window.innerHeight };
+  const bottomNavReserve = window.innerWidth <= 720 ? 74 : 0;
+  const viewport = {
+    width: window.innerWidth,
+    height: Math.max(260, window.innerHeight - bottomNavReserve)
+  };
   let size = { width: card.offsetWidth, height: card.offsetHeight };
   let result;
 
@@ -2581,6 +2586,7 @@ function initAuth() {
 
   els.tourReplayBtn.addEventListener("click", startTour);
   els.signOutBtn.addEventListener("click", signOut);
+  if (els.mobileSignOutBtn) els.mobileSignOutBtn.addEventListener("click", signOut);
   els.checklistDismissBtn.addEventListener("click", dismissChecklist);
   initSidebarNav();
 
